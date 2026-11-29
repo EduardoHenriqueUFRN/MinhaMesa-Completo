@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login - MinhaMesa</title>
+</head>
+
+<body>
+
+    <h1>MinhaMesa</h1>
+
+    <h2>Entrar na minha conta</h2>
+
+    {% if erro %}
+        <p style="color: red;">
+            {{ erro }}
+        </p>
+    {% endif %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <label>Usuário:</label>
+        <input type="text" name="username" required>
+
+        <br><br>
+
+        <label>Senha:</label>
+        <input type="password" name="password" required>
+
+        <br><br>
+
+        <button type="submit">
+            Entrar
+        </button>
+
+    </form>
+
+    <p>
+        Ainda não possui cadastro?
+        <a href="{% url 'cadastro_cliente' %}">
+            Cadastre-se
+        </a>
+    </p>
+
+</body>
+
+</html>

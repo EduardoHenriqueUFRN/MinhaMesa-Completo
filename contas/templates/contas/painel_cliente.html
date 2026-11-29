@@ -1,0 +1,114 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Cliente - MinhaMesa</title>
+</head>
+<body>
+
+    <h1>MinhaMesa</h1>
+
+    <h2>Bem-vindo, {{ usuario.first_name }}!</h2>
+
+    <hr>
+
+    <h3>Meu cadastro</h3>
+
+    <p>Nome: {{ usuario.first_name }} {{ usuario.last_name }}</p>
+    <p>E-mail: {{ usuario.email }}</p>
+
+    <hr>
+
+    <h3>Acervo de jogos</h3>
+
+    <p>
+        <a href="{% url 'lista_jogos' %}">
+            Pesquisar jogos disponíveis
+        </a>
+    </p>
+
+    <hr>
+
+    <h3>Meus aluguéis</h3>
+
+    {% for aluguel in alugueis %}
+
+        <p>
+            <strong>Jogo:</strong> {{ aluguel.jogo }}<br>
+
+            <strong>Data da retirada:</strong>
+            {{ aluguel.data_retirada|date:"d/m/Y H:i" }}<br>
+
+            <strong>Prazo de devolução:</strong>
+            {{ aluguel.prazo_devolucao|date:"d/m/Y H:i" }}<br>
+
+            <strong>Situação:</strong>
+
+            {% if aluguel.data_devolucao %}
+                Devolvido
+            {% elif aluguel.atrasado %}
+                Atrasado
+            {% else %}
+                Em andamento
+            {% endif %}
+
+            {% if aluguel.data_devolucao %}
+                <br>
+                <strong>Data da devolução:</strong>
+                {{ aluguel.data_devolucao|date:"d/m/Y H:i" }}
+            {% endif %}
+        </p>
+
+        <hr>
+
+    {% empty %}
+
+        <p>Você ainda não possui aluguéis.</p>
+
+    {% endfor %}
+
+    <h3>Minhas sessões</h3>
+
+    {% for sessao in sessoes %}
+
+        <p>
+            <strong>Jogo:</strong> {{ sessao.jogo }}<br>
+
+            <strong>Início:</strong>
+            {{ sessao.inicio|date:"d/m/Y H:i" }}<br>
+
+            <strong>Fim previsto:</strong>
+            {{ sessao.fim_previsto|date:"d/m/Y H:i" }}<br>
+
+            <strong>Situação:</strong>
+
+            {% if sessao.encerramento %}
+                Encerrada manualmente
+            {% elif sessao.ativa %}
+                Ativa
+                <br>
+                <strong>Tempo restante:</strong>
+                {{ sessao.fim_previsto|timeuntil }}
+            {% else %}
+                Prazo de 4 horas encerrado
+            {% endif %}
+
+        </p>
+
+        <hr>
+
+    {% empty %}
+
+        <p>Você ainda não possui sessões.</p>
+
+    {% endfor %}
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Sair da conta</button>
+    </form>
+
+</body>
+</html>

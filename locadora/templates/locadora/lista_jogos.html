@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acervo - MinhaMesa</title>
+</head>
+<body>
+
+    <h1>MinhaMesa</h1>
+    <h2>Acervo de jogos</h2>
+
+    <form method="GET">
+        <input
+            type="text"
+            name="busca"
+            placeholder="Pesquisar por nome ou categoria"
+            value="{{ pesquisa }}"
+        >
+
+        <button type="submit">Pesquisar</button>
+    </form>
+
+    {% if funcionario %}
+        <p>
+            <a href="{% url 'cadastrar_jogo' %}">
+                Cadastrar novo jogo
+            </a>
+        </p>
+    {% endif %}
+
+    <hr>
+
+    {% for jogo in jogos %}
+
+        <h3>{{ jogo.nome }}</h3>
+
+        <p>Descrição: {{ jogo.descricao }}</p>
+        <p>Categoria: {{ jogo.categoria }}</p>
+        <p>Quantidade total: {{ jogo.quantidade }}</p>
+        <p>Quantidade disponível: {{ jogo.quantidade_disponivel }}</p>
+
+        <p>
+            Disponibilidade:
+            {% if jogo.quantidade_disponivel > 0 %}
+                Disponível
+            {% else %}
+                Indisponível
+            {% endif %}
+        </p>
+
+        {% if funcionario %}
+            <a href="{% url 'editar_jogo' jogo.id %}">Editar</a>
+            |
+            <a href="{% url 'excluir_jogo' jogo.id %}">Excluir</a>
+        {% endif %}
+
+        <hr>
+
+    {% empty %}
+        <p>Nenhum jogo encontrado.</p>
+    {% endfor %}
+
+    {% if funcionario %}
+        <a href="{% url 'painel_funcionario' %}">Voltar ao painel</a>
+    {% else %}
+        <a href="{% url 'painel_cliente' %}">Voltar ao painel</a>
+    {% endif %}
+
+</body>
+</html>

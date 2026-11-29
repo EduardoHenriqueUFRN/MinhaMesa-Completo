@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Excluir jogo - MinhaMesa</title>
+</head>
+
+<body>
+
+    <h1>MinhaMesa</h1>
+
+    <h2>Excluir jogo</h2>
+
+    {% if erro %}
+        <p>{{ erro }}</p>
+        <a href="{% url 'lista_jogos' %}">Voltar</a>
+    {% else %}
+        <p>Tem certeza que deseja excluir <strong>{{ jogo.nome }}</strong>?</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit">Sim, excluir</button>
+        </form>
+
+        <a href="{% url 'lista_jogos' %}">Cancelar</a>
+    {% endif %}
+
+</body>
+
+</html>

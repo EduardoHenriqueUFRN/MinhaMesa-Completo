@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastrar jogo - MinhaMesa</title>
+</head>
+
+<body>
+
+    <h1>MinhaMesa</h1>
+
+    <h2>Cadastrar jogo</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Salvar</button>
+    </form>
+
+    <a href="{% url 'lista_jogos' %}">Cancelar</a>
+
+</body>
+
+</html>

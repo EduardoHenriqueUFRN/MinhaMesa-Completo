@@ -1,0 +1,15 @@
+
+# Ambiente virtual
+venv/
+.venv/
+
+# Arquivos temporários do Python
+__pycache__/
+*.py[cod]
+
+# Arquivos de configuração e segredos
+.env
+.env.*
+
+# Arquivos gerados pelo Django
+staticfiles/

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Registrar aluguel - MinhaMesa</title>
+</head>
+
+<body>
+
+    <h1>MinhaMesa</h1>
+
+    <h2>Registrar aluguel (prazo de 7 dias)</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Registrar aluguel</button>
+    </form>
+
+    <a href="{% url 'painel_funcionario' %}">Cancelar</a>
+
+</body>
+
+</html>

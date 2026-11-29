@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Funcionário - MinhaMesa</title>
+</head>
+<body>
+
+    <h1>MinhaMesa</h1>
+
+    <h2>Painel do Funcionário</h2>
+
+    <p>Bem-vindo, {{ usuario.first_name }}!</p>
+
+    {% for message in messages %}
+        <p style="color: green;">{{ message }}</p>
+    {% endfor %}
+
+    <hr>
+
+    <h3>Resumo da locadora</h3>
+
+    <p>Total de jogos cadastrados: {{ total_jogos }}</p>
+    <p>Total de aluguéis em aberto: {{ total_alugueis }}</p>
+    <p>Total de sessões não encerradas: {{ total_sessoes }}</p>
+
+    <hr>
+
+    <h3>Ações</h3>
+
+    <p>
+        <a href="{% url 'cadastrar_aluguel' %}">Registrar aluguel</a>
+        |
+        <a href="{% url 'cadastrar_sessao' %}">Iniciar sessão</a>
+        |
+        <a href="{% url 'lista_jogos' %}">Gerenciar jogos</a>
+        |
+        <a href="{% url 'cadastro_funcionario' %}">Cadastrar funcionário</a>
+    </p>
+
+    <hr>
+
+    <h3>Catálogo de jogos</h3>
+
+    {% for jogo in jogos %}
+
+        <p>
+            <strong>Nome:</strong> {{ jogo.nome }}<br>
+            <strong>Categoria:</strong> {{ jogo.categoria }}<br>
+            <strong>Quantidade total:</strong> {{ jogo.quantidade }}<br>
+            <strong>Disponíveis:</strong> {{ jogo.quantidade_disponivel }}<br>
+            <strong>Situação:</strong>
+            {% if jogo.quantidade_disponivel > 0 %}
+                Disponível
+            {% else %}
+                Indisponível
+            {% endif %}
+        </p>
+
+        <hr>
+
+    {% empty %}
+
+        <p>Nenhum jogo cadastrado.</p>
+
+    {% endfor %}
+
+    <h3>Aluguéis em aberto</h3>
+
+    {% for aluguel in alugueis %}
+
+        <p>
+            <strong>Cliente:</strong> {{ aluguel.cliente.get_full_name|default:aluguel.cliente.username }}<br>
+            <strong>Telefone:</strong> {{ aluguel.cliente.perfil.telefone }}<br>
+            <strong>Jogo:</strong> {{ aluguel.jogo }}<br>
+            <strong>Retirada:</strong> {{ aluguel.data_retirada|date:"d/m/Y H:i" }}<br>
+            <strong>Prazo:</strong> {{ aluguel.prazo_devolucao|date:"d/m/Y H:i" }}<br>
+            <strong>Situação:</strong>
+            {% if aluguel.atrasado %}
+                Atrasado há {{ aluguel.prazo_devolucao|timesince }}
+            {% else %}
+                Em andamento (faltam {{ aluguel.prazo_devolucao|timeuntil }})
+            {% endif %}
+        </p>
+
+        <form method="POST" action="{% url 'devolver_aluguel' aluguel.id %}">
+            {% csrf_token %}
+            <button type="submit">Dar baixa (devolvido)</button>
+        </form>
+
+        <hr>
+
+    {% empty %}
+
+        <p>Não existem aluguéis em aberto.</p>
+
+    {% endfor %}
+
+    <h3>Sessões não encerradas</h3>
+
+    {% for sessao in sessoes %}
+
+        <p>
+            <strong>Cliente:</strong> {{ sessao.cliente.get_full_name|default:sessao.cliente.username }}<br>
+            <strong>Telefone:</strong> {{ sessao.cliente.perfil.telefone }}<br>
+            <strong>Jogo:</strong> {{ sessao.jogo }}<br>
+            <strong>Início:</strong> {{ sessao.inicio|date:"d/m/Y H:i" }}<br>
+            <strong>Fim previsto:</strong> {{ sessao.fim_previsto|date:"d/m/Y H:i" }}<br>
+            <strong>Situação:</strong>
+            {% if sessao.ativa %}
+                Ativa (restam {{ sessao.fim_previsto|timeuntil }})
+            {% else %}
+                Prazo de 4 horas encerrado
+            {% endif %}
+        </p>
+
+        <form method="POST" action="{% url 'encerrar_sessao' sessao.id %}">
+            {% csrf_token %}
+            <button type="submit">Encerrar sessão</button>
+        </form>
+
+        <hr>
+
+    {% empty %}
+
+        <p>Não existem sessões registradas.</p>
+
+    {% endfor %}
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Sair da conta</button>
+    </form>
+
+</body>
+</html>
