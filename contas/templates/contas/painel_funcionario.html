@@ -37,6 +37,10 @@
         <a href="{% url 'lista_jogos' %}">Gerenciar jogos</a>
         |
         <a href="{% url 'cadastro_funcionario' %}">Cadastrar funcionário</a>
+        |
+        <a href="{% url 'historico_funcionario' %}">
+            Ver histórico ({{ total_historico_alugueis }} aluguéis, {{ total_historico_sessoes }} sessões)
+        </a>
     </p>
 
     <hr>
@@ -124,7 +128,7 @@
 
     {% empty %}
 
-        <p>Não existem sessões registradas.</p>
+        <p>Não existem sessões em aberto.</p>
 
     {% endfor %}
 

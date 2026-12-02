@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico - MinhaMesa</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; max-width: 1000px; }
+        th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+        th { background: #f0f0f0; }
+        .abas a { display: inline-block; padding: 6px 14px; border: 1px solid #ccc; text-decoration: none; color: #333; }
+        .abas a.ativa { background: #333; color: #fff; font-weight: bold; }
+        .paginacao { margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+    <h1>MinhaMesa</h1>
+
+    <h2>Histórico da locadora</h2>
+
+    <p><a href="{% url 'painel_funcionario' %}">&larr; Voltar ao painel</a></p>
+
+    <div class="abas">
+        <a href="?aba=alugueis" {% if aba == 'alugueis' %}class="ativa"{% endif %}>
+            Aluguéis finalizados ({{ total_alugueis }})
+        </a>
+        <a href="?aba=sessoes" {% if aba == 'sessoes' %}class="ativa"{% endif %}>
+            Sessões finalizadas ({{ total_sessoes }})
+        </a>
+    </div>
+
+    <hr>
+
+    {% if pagina.object_list %}
+
+        {% if aba == 'alugueis' %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Telefone</th>
+                        <th>Jogo</th>
+                        <th>Retirada</th>
+                        <th>Devolução</th>
+                        <th>Situação</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for aluguel in pagina %}
+                        <tr>
+                            <td>{{ aluguel.cliente.get_full_name|default:aluguel.cliente.username }}</td>
+                            <td>{{ aluguel.cliente.perfil.telefone }}</td>
+                            <td>{{ aluguel.jogo }}</td>
+                            <td>{{ aluguel.data_retirada|date:"d/m/Y H:i" }}</td>
+                            <td>{{ aluguel.data_devolucao|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if aluguel.data_devolucao > aluguel.prazo_devolucao %}
+                                    Devolvido com atraso
+                                {% else %}
+                                    Devolvido no prazo
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% else %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Telefone</th>
+                        <th>Jogo</th>
+                        <th>Início</th>
+                        <th>Encerramento</th>
+                        <th>Duração</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for sessao in pagina %}
+                        <tr>
+                            <td>{{ sessao.cliente.get_full_name|default:sessao.cliente.username }}</td>
+                            <td>{{ sessao.cliente.perfil.telefone }}</td>
+                            <td>{{ sessao.jogo }}</td>
+                            <td>{{ sessao.inicio|date:"d/m/Y H:i" }}</td>
+                            <td>{{ sessao.encerramento|date:"d/m/Y H:i" }}</td>
+                            <td>{{ sessao.inicio|timesince:sessao.encerramento }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        {% endif %}
+
+        {% if pagina.paginator.num_pages > 1 %}
+            <p class="paginacao">
+                {% if pagina.has_previous %}
+                    <a href="?aba={{ aba }}&pagina={{ pagina.previous_page_number }}">&laquo; Anterior</a>
+                {% endif %}
+
+                Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+
+                {% if pagina.has_next %}
+                    <a href="?aba={{ aba }}&pagina={{ pagina.next_page_number }}">Próxima &raquo;</a>
+                {% endif %}
+            </p>
+        {% endif %}
+
+    {% else %}
+
+        {% if aba == 'alugueis' %}
+            <p>Nenhum aluguel finalizado ainda.</p>
+        {% else %}
+            <p>Nenhuma sessão finalizada ainda.</p>
+        {% endif %}
+
+    {% endif %}
+
+    <hr>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Sair da conta</button>
+    </form>
+
+</body>
+</html>

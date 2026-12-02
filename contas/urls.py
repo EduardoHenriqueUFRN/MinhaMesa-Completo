@@ -12,6 +12,12 @@ urlpatterns = [
     path('login/', views.login_usuario, name='login'),
     path('logout/', views.logout_usuario, name='logout'),
     path('painel/', views.painel_cliente, name='painel_cliente'),
+    path('historico/', views.historico_cliente, name='historico_cliente'),
+    path(
+        'historico-funcionario/',
+        views.historico_funcionario,
+        name='historico_funcionario',
+    ),
     path(
         'painel-funcionario/',
         views.painel_funcionario,

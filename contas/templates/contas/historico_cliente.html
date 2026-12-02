@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico de aluguéis - MinhaMesa</title>
+    <style>
+        table { border-collapse: collapse; width: 100%; max-width: 800px; }
+        th, td { border: 1px solid #ccc; padding: 6px 10px; text-align: left; }
+        th { background: #f0f0f0; }
+        .paginacao { margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+    <h1>MinhaMesa</h1>
+
+    <h2>Histórico de aluguéis</h2>
+
+    <p><a href="{% url 'painel_cliente' %}">&larr; Voltar ao painel</a></p>
+
+    <hr>
+
+    {% if pagina.object_list %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Jogo</th>
+                    <th>Retirada</th>
+                    <th>Prazo</th>
+                    <th>Devolução</th>
+                    <th>Situação</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for aluguel in pagina %}
+                    <tr>
+                        <td>{{ aluguel.jogo }}</td>
+                        <td>{{ aluguel.data_retirada|date:"d/m/Y H:i" }}</td>
+                        <td>{{ aluguel.prazo_devolucao|date:"d/m/Y H:i" }}</td>
+                        <td>{{ aluguel.data_devolucao|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            {% if aluguel.data_devolucao > aluguel.prazo_devolucao %}
+                                Devolvido com atraso
+                            {% else %}
+                                Devolvido no prazo
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% if pagina.paginator.num_pages > 1 %}
+            <p class="paginacao">
+                {% if pagina.has_previous %}
+                    <a href="?pagina={{ pagina.previous_page_number }}">&laquo; Anterior</a>
+                {% endif %}
+
+                Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
+
+                {% if pagina.has_next %}
+                    <a href="?pagina={{ pagina.next_page_number }}">Próxima &raquo;</a>
+                {% endif %}
+            </p>
+        {% endif %}
+
+    {% else %}
+
+        <p>Você ainda não possui aluguéis devolvidos.</p>
+
+    {% endif %}
+
+    <hr>
+
+    <form method="POST" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit">Sair da conta</button>
+    </form>
+
+</body>
+</html>

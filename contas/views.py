@@ -1,5 +1,6 @@
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.shortcuts import render, redirect
 
 from .forms import CadastroClienteForm, CadastroFuncionarioForm
@@ -50,13 +51,48 @@ def painel_cliente(request):
         return redirect('painel_funcionario')
 
     usuario = request.user
+
+    #o painel mostra só o que está em andamento; o histórico fica em outra página
+    alugueis_abertos = usuario.alugueis.filter(
+        data_devolucao__isnull=True
+    ).select_related('jogo').order_by('-data_retirada')
+
+    sessoes_abertas = usuario.sessoes.filter(
+        encerramento__isnull=True
+    ).select_related('jogo').order_by('-inicio')
+
     contexto = {
         'usuario': usuario,
-        'alugueis': usuario.alugueis.select_related('jogo').all(),
-        'sessoes': usuario.sessoes.select_related('jogo').all(),
+        'alugueis': alugueis_abertos,
+        'sessoes': sessoes_abertas,
+        'total_historico': usuario.alugueis.filter(
+            data_devolucao__isnull=False
+        ).count(),
     }
 
     return render(request, 'contas/painel_cliente.html', contexto)
+
+
+@login_required
+def historico_cliente(request):
+    perfil = getattr(request.user, 'perfil', None)
+
+    if perfil is not None and perfil.tipo == 'funcionario':
+        return redirect('historico_funcionario')
+
+    #cliente vê só o histórico de aluguéis já devolvidos (não vê sessões finalizadas)
+    alugueis = request.user.alugueis.filter(
+        data_devolucao__isnull=False
+    ).select_related('jogo').order_by('-data_devolucao')
+
+    #Paginator divide a lista em páginas de 10 itens
+    pagina = Paginator(alugueis, 10).get_page(request.GET.get('pagina'))
+
+    return render(
+        request,
+        'contas/historico_cliente.html',
+        {'usuario': request.user, 'pagina': pagina},
+    )
 
 
 @login_required
@@ -77,6 +113,12 @@ def painel_funcionario(request):
     contexto = {
         'usuario': request.user,
         'jogos': jogos,
+        'total_historico_alugueis': Aluguel.objects.filter(
+            data_devolucao__isnull=False
+        ).count(),
+        'total_historico_sessoes': Sessao.objects.filter(
+            encerramento__isnull=False
+        ).count(),
         'alugueis': alugueis,
         'sessoes': sessoes,
         'total_jogos': jogos.count(),
@@ -85,6 +127,46 @@ def painel_funcionario(request):
     }
 
     return render(request, 'contas/painel_funcionario.html', contexto)
+
+
+@login_required
+def historico_funcionario(request):
+    perfil = getattr(request.user, 'perfil', None)
+
+    if perfil is None or perfil.tipo != 'funcionario':
+        return redirect('painel_cliente')
+
+    #a mesma página tem duas abas: ?aba=alugueis (padrão) ou ?aba=sessoes
+    aba = request.GET.get('aba', 'alugueis')
+    if aba not in ('alugueis', 'sessoes'):
+        aba = 'alugueis'
+
+    if aba == 'sessoes':
+        itens = Sessao.objects.filter(
+            encerramento__isnull=False
+        ).select_related('cliente', 'cliente__perfil', 'jogo').order_by('-encerramento')
+    else:
+        itens = Aluguel.objects.filter(
+            data_devolucao__isnull=False
+        ).select_related('cliente', 'cliente__perfil', 'jogo').order_by('-data_devolucao')
+
+    pagina = Paginator(itens, 10).get_page(request.GET.get('pagina'))
+
+    return render(
+        request,
+        'contas/historico_funcionario.html',
+        {
+            'usuario': request.user,
+            'aba': aba,
+            'pagina': pagina,
+            'total_alugueis': Aluguel.objects.filter(
+                data_devolucao__isnull=False
+            ).count(),
+            'total_sessoes': Sessao.objects.filter(
+                encerramento__isnull=False
+            ).count(),
+        },
+    )
 
 
 def cadastro_cliente(request):

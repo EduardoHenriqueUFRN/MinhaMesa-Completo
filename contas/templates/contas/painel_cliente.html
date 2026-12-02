@@ -31,7 +31,7 @@
 
     <hr>
 
-    <h3>Meus aluguéis</h3>
+    <h3>Meus aluguéis em andamento</h3>
 
     {% for aluguel in alugueis %}
 
@@ -65,11 +65,19 @@
 
     {% empty %}
 
-        <p>Você ainda não possui aluguéis.</p>
+        <p>Você não possui aluguéis em andamento.</p>
 
     {% endfor %}
 
-    <h3>Minhas sessões</h3>
+    <p>
+        <a href="{% url 'historico_cliente' %}">
+            Ver histórico de aluguéis ({{ total_historico }})
+        </a>
+    </p>
+
+    <hr>
+
+    <h3>Minha sessão atual</h3>
 
     {% for sessao in sessoes %}
 
@@ -101,7 +109,7 @@
 
     {% empty %}
 
-        <p>Você ainda não possui sessões.</p>
+        <p>Você não possui sessão em andamento.</p>
 
     {% endfor %}
 
