@@ -1,3 +1,4 @@
+
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
@@ -52,7 +53,6 @@ def painel_cliente(request):
 
     usuario = request.user
 
-    #o painel mostra só o que está em andamento; o histórico fica em outra página
     alugueis_abertos = usuario.alugueis.filter(
         data_devolucao__isnull=True
     ).select_related('jogo').order_by('-data_retirada')
@@ -65,9 +65,7 @@ def painel_cliente(request):
         'usuario': usuario,
         'alugueis': alugueis_abertos,
         'sessoes': sessoes_abertas,
-        'total_historico': usuario.alugueis.filter(
-            data_devolucao__isnull=False
-        ).count(),
+        'total_historico': usuario.alugueis.count(),
     }
 
     return render(request, 'contas/painel_cliente.html', contexto)
@@ -80,18 +78,23 @@ def historico_cliente(request):
     if perfil is not None and perfil.tipo == 'funcionario':
         return redirect('historico_funcionario')
 
-    #cliente vê só o histórico de aluguéis já devolvidos (não vê sessões finalizadas)
-    alugueis = request.user.alugueis.filter(
-        data_devolucao__isnull=False
-    ).select_related('jogo').order_by('-data_devolucao')
+    # Mostra todos os aluguéis do cliente:
+    # ativos, atrasados e já devolvidos.
+    alugueis = request.user.alugueis.select_related(
+        'jogo'
+    ).order_by('-data_retirada')
 
-    #Paginator divide a lista em páginas de 10 itens
-    pagina = Paginator(alugueis, 10).get_page(request.GET.get('pagina'))
+    pagina = Paginator(alugueis, 10).get_page(
+        request.GET.get('pagina')
+    )
 
     return render(
         request,
         'contas/historico_cliente.html',
-        {'usuario': request.user, 'pagina': pagina},
+        {
+            'usuario': request.user,
+            'pagina': pagina,
+        },
     )
 
 
@@ -103,9 +106,11 @@ def painel_funcionario(request):
         return redirect('painel_cliente')
 
     jogos = Jogo.objects.all()
+
     alugueis = Aluguel.objects.filter(
         data_devolucao__isnull=True
     ).select_related('cliente', 'jogo')
+
     sessoes = Sessao.objects.filter(
         encerramento__isnull=True
     ).select_related('cliente', 'jogo')
@@ -136,21 +141,27 @@ def historico_funcionario(request):
     if perfil is None or perfil.tipo != 'funcionario':
         return redirect('painel_cliente')
 
-    #a mesma página tem duas abas: ?aba=alugueis (padrão) ou ?aba=sessoes
     aba = request.GET.get('aba', 'alugueis')
+
     if aba not in ('alugueis', 'sessoes'):
         aba = 'alugueis'
 
     if aba == 'sessoes':
         itens = Sessao.objects.filter(
             encerramento__isnull=False
-        ).select_related('cliente', 'cliente__perfil', 'jogo').order_by('-encerramento')
+        ).select_related(
+            'cliente', 'cliente__perfil', 'jogo'
+        ).order_by('-encerramento')
     else:
         itens = Aluguel.objects.filter(
             data_devolucao__isnull=False
-        ).select_related('cliente', 'cliente__perfil', 'jogo').order_by('-data_devolucao')
+        ).select_related(
+            'cliente', 'cliente__perfil', 'jogo'
+        ).order_by('-data_devolucao')
 
-    pagina = Paginator(itens, 10).get_page(request.GET.get('pagina'))
+    pagina = Paginator(itens, 10).get_page(
+        request.GET.get('pagina')
+    )
 
     return render(
         request,

@@ -4,37 +4,25 @@ from django.conf import settings
 from django.utils import timezone
 from datetime import timedelta
 
-# O Models serve para criar tabelas e campos.
-# Timezone serve para data e hora no formato que o Django reconhece.
-# Timedelta representa um intervalo de tempo.
-
 
 class Jogo(models.Model):
-    # Cada classe herda de models.Model, que representa uma tabela.
 
     nome = models.CharField(max_length=100)
-
     descricao = models.TextField()
-
     categoria = models.CharField(max_length=50)
-
     quantidade = models.PositiveIntegerField(default=1)
 
     def __str__(self):
         return self.nome
 
-    # Essa classe guarda as informações de cada jogo.
-
     @property
     def unidades_alugadas(self):
-
         return self.alugueis.filter(
             data_devolucao__isnull=True
         ).count()
 
     @property
     def unidades_em_sessao(self):
-
         sessoes = self.sessoes.filter(
             encerramento__isnull=True
         )
@@ -42,7 +30,6 @@ class Jogo(models.Model):
         quantidade_em_uso = 0
 
         for sessao in sessoes:
-
             if sessao.ativa:
                 quantidade_em_uso += 1
 
@@ -50,7 +37,6 @@ class Jogo(models.Model):
 
     @property
     def quantidade_disponivel(self):
-
         return max(
             0,
             self.quantidade
@@ -86,27 +72,32 @@ class Aluguel(models.Model):
         verbose_name = "Aluguel"
         verbose_name_plural = "Aluguéis"
 
+    def __str__(self):
+        return f'{self.cliente} - {self.jogo}'
+
     @property
     def prazo_devolucao(self):
-
         return self.data_retirada + timedelta(days=7)
 
     @property
     def ativo(self):
-
         return self.data_devolucao is None
 
     @property
     def atrasado(self):
 
-        return (
-            self.ativo
-            and timezone.now() > self.prazo_devolucao
-        )
+        if self.data_devolucao is not None:
+            return self.data_devolucao > self.prazo_devolucao
 
-    def __str__(self):
+        return timezone.now() > self.prazo_devolucao
 
-        return f'{self.cliente} - {self.jogo}'
+    @property
+    def devolvido_no_prazo(self):
+
+        if self.data_devolucao is None:
+            return None
+
+        return self.data_devolucao <= self.prazo_devolucao
 
 
 class Sessao(models.Model):
@@ -138,7 +129,6 @@ class Sessao(models.Model):
 
     @property
     def fim_previsto(self):
-
         return self.inicio + timedelta(hours=4)
 
     @property
@@ -153,12 +143,10 @@ class Sessao(models.Model):
 
     @property
     def ativa(self):
-
         return (
             self.encerramento is None
             and timezone.now() < self.fim_previsto
         )
 
     def __str__(self):
-
         return f'Sessão de {self.cliente} - {self.jogo}'
