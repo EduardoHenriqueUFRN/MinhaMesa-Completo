@@ -1,9 +1,8 @@
-
-# Ambiente virtual
+# Ambientes virtuais
 venv/
 .venv/
 
-# Arquivos temporários do Python
+# Python
 __pycache__/
 *.py[cod]
 
@@ -11,5 +10,11 @@ __pycache__/
 .env
 .env.*
 
-# Arquivos gerados pelo Django
+# Banco de dados local
+db.sqlite3
+
+# Arquivos estáticos gerados
 staticfiles/
+
+# Arquivos temporários
+*.log

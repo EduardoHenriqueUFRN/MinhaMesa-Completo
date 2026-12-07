@@ -118,6 +118,8 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
 
 # E-mail exibido no terminal durante o desenvolvimento local.
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
