@@ -1,15 +1,16 @@
+
 from django.db import models
 from django.conf import settings
 from django.utils import timezone
 from datetime import timedelta
 
-#o Models serve para criar tabelas e Campos
-#Timezone serve para data e hora no formato que o django reconhece
-#TTimedelta reoresenta um intervalo de tempo
+# O Models serve para criar tabelas e campos.
+# Timezone serve para data e hora no formato que o Django reconhece.
+# Timedelta representa um intervalo de tempo.
 
 
 class Jogo(models.Model):
-    #Cada classe herda esse models que Vira uma tabela
+    # Cada classe herda de models.Model, que representa uma tabela.
 
     nome = models.CharField(max_length=100)
 
@@ -22,10 +23,7 @@ class Jogo(models.Model):
     def __str__(self):
         return self.nome
 
-    #Essa classe guarda o nome do jogo
-    #nome tem limite de 100 mas a descricao com TextfField nao
-    # O PositiveInteeferField guarda numeros inteiros positivos, aplica 1 se nao informar uma quantidade
-    #O def __str__  retorna o nome para o admin, ao inves de "JogoObject(1)"
+    # Essa classe guarda as informações de cada jogo.
 
     @property
     def unidades_alugadas(self):
@@ -84,6 +82,10 @@ class Aluguel(models.Model):
         blank=True
     )
 
+    class Meta:
+        verbose_name = "Aluguel"
+        verbose_name_plural = "Aluguéis"
+
     @property
     def prazo_devolucao(self):
 
@@ -105,13 +107,6 @@ class Aluguel(models.Model):
     def __str__(self):
 
         return f'{self.cliente} - {self.jogo}'
-
-#Essa classe representa um jogo emprestado
-#o ForeignKey liga cada aluguel a um usuario, posso ter varios alugueis
-#O AUTH_USER_MODEL impede de apagar um usuario que tem aluguel ativo
-#O jogo = models... liga o aluguel a um jogo, o protect serve pra impedir que apague um jogo ligado a um aluguel
-#DateTimeField guarda data e hora do jogo retirado
-#Os métodos: um soma 7 dias na data de retirada e o outro verifica se o jogj foi devolvido
 
 
 class Sessao(models.Model):
@@ -136,6 +131,10 @@ class Sessao(models.Model):
         null=True,
         blank=True
     )
+
+    class Meta:
+        verbose_name = "Sessão"
+        verbose_name_plural = "Sessões"
 
     @property
     def fim_previsto(self):
